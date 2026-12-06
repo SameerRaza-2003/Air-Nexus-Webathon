@@ -12,10 +12,11 @@ const WEIGHTS: Record<Category, number> = { music: 0.3, films: 0.25, books: 0.15
 
 export const emptyTaste = (): Taste => ({ music: [], films: [], books: [], sports: [], hobbies: [] });
 
-const norm = (s: string) =>
+/** Normalised key for matching. Drops anything in brackets, so "Running (3 times a week)" matches "running". */
+export const norm = (s: string) =>
   s
     .toLowerCase()
-    .replace(/\(\d{4}\)/g, "")
+    .replace(/\([^)]*\)/g, "")
     .replace(/^the\s+/, "")
     .replace(/[^a-z0-9؀-ۿ]+/g, " ")
     .trim();

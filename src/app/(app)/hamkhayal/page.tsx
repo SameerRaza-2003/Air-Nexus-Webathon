@@ -6,7 +6,9 @@ import { CATEGORIES, findMatches, type Category } from "@/agents/hamkhayal";
 import { ActionForm } from "@/components/action-form";
 import { ActionButton } from "@/components/action-button";
 import { Badge, Card, CardHeader, Empty, Field, PageHeader, cx, inputClass, textareaClass } from "@/components/ui";
-import { saveProfile, importLetterboxd, importGoodreads, importScreenshot, connectTo, addDemoClassmates } from "./actions";
+import { parseActivity } from "@/lib/taste-sources";
+import { saveProfile, connectTo, addDemoClassmates } from "./actions";
+import { TasteSources, type SourceData } from "./sources";
 
 const META: Record<Category, { label: string; icon: typeof Music2; hint: string }> = {
   music: { label: "Music", icon: Music2, hint: "Artists, bands, genres" },
@@ -16,7 +18,18 @@ const META: Record<Category, { label: string; icon: typeof Music2; hint: string 
   hobbies: { label: "Hobbies", icon: Sparkles, hint: "Photography, chess, baking…" },
 };
 
-const LINKS = ["spotify", "letterboxd", "strava", "goodreads", "instagram"] as const;
+function sourceData(me: { taste: Record<Category, string[]>; links: SourceData["links"] } | undefined): SourceData {
+  const t = me?.taste;
+  return {
+    links: me?.links ?? {},
+    top: { spotify: t?.music.slice(0, 5) ?? [], letterboxd: t?.films.slice(0, 5) ?? [], goodreads: t?.books.slice(0, 5) ?? [] },
+    activities: (t?.sports ?? [])
+      .map((raw) => ({ raw, parsed: parseActivity(raw) }))
+      .filter((a) => a.parsed)
+      .slice(0, 4)
+      .map(({ raw, parsed }) => ({ raw, ...parsed! })),
+  };
+}
 
 export default async function HamkhayalPage() {
   const user = await requireUser();
@@ -45,49 +58,11 @@ export default async function HamkhayalPage() {
 
       <div className="grid gap-6 xl:grid-cols-[1fr_1.25fr]">
         <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader eyebrow="Import" title="Pull in your taste" />
-            <div className="flex flex-col gap-5 px-5 py-5">
-              <ActionForm action={importLetterboxd} submit="Import films" pending="Reading Letterboxd…" row>
-                <div className="min-w-48 flex-1">
-                  <Field label="Letterboxd username">
-                    <input name="username" className={inputClass} placeholder="e.g. davidehrlich" autoComplete="off" />
-                  </Field>
-                </div>
-              </ActionForm>
-              <ActionForm action={importGoodreads} submit="Import books" pending="Reading Goodreads…" row>
-                <div className="min-w-48 flex-1">
-                  <Field label="Goodreads profile URL or ID">
-                    <input name="userId" className={inputClass} placeholder="goodreads.com/user/show/12345" autoComplete="off" />
-                  </Field>
-                </div>
-              </ActionForm>
-              <ActionForm action={importScreenshot} submit="Read screenshot" pending="Reading screenshot…" row>
-                <div className="min-w-36">
-                  <Field label="Screenshot from">
-                    <select name="source" className={inputClass} defaultValue="Spotify Wrapped">
-                      <option>Spotify Wrapped</option>
-                      <option>Spotify top artists</option>
-                      <option>Strava</option>
-                      <option>Letterboxd</option>
-                      <option>Goodreads</option>
-                      <option>Instagram</option>
-                    </select>
-                  </Field>
-                </div>
-                <div className="min-w-48 flex-1">
-                  <Field label="Image">
-                    <input
-                      type="file"
-                      name="image"
-                      accept="image/*"
-                      className="h-10 w-full text-[13px] file:mr-3 file:h-10 file:rounded-md file:border file:border-rule file:bg-paper file:px-3"
-                    />
-                  </Field>
-                </div>
-              </ActionForm>
-            </div>
-          </Card>
+          <div>
+            <p className="eyebrow mb-1">Your apps</p>
+            <h2 className="mb-3 text-[15px] font-semibold tracking-tight">Connect an account, or type in your favourites</h2>
+            <TasteSources data={sourceData(me)} />
+          </div>
 
           <Card>
             <CardHeader eyebrow="Your profile" title={me ? me.displayName : "Not set up yet"} />
@@ -108,22 +83,12 @@ export default async function HamkhayalPage() {
               </Field>
               {CATEGORIES.map((c) => (
                 <Field key={c} label={META[c].label} hint={`${META[c].hint}. Separate with commas.`}>
-                  <textarea name={c} className={cx(textareaClass, "min-h-16")} defaultValue={me?.taste[c].join(", ") ?? ""} />
+                  <textarea key={me?.taste[c].join("|")} name={c} className={cx(textareaClass, "min-h-16")} defaultValue={me?.taste[c].join(", ") ?? ""} />
                 </Field>
               ))}
-              <fieldset className="grid gap-3 sm:grid-cols-2">
-                <legend className="mb-2 text-[13px] font-medium text-ink-2">Links (shown only to connections)</legend>
-                {LINKS.map((k) => (
-                  <input
-                    key={k}
-                    name={`link_${k}`}
-                    aria-label={`${k} link`}
-                    className={inputClass}
-                    defaultValue={me?.links[k] ?? ""}
-                    placeholder={`${k[0].toUpperCase()}${k.slice(1)} profile URL`}
-                  />
-                ))}
-              </fieldset>
+              <Field label="Instagram (shown only to connections)" hint="Spotify, Letterboxd, Goodreads and Strava are linked from their cards above.">
+                <input key={me?.links.instagram} name="link_instagram" className={inputClass} defaultValue={me?.links.instagram ?? ""} placeholder="instagram.com/yourname" />
+              </Field>
             </ActionForm>
           </Card>
         </div>
@@ -148,7 +113,7 @@ export default async function HamkhayalPage() {
           <Card>
             <CardHeader eyebrow="Ranked by shared taste" title="People like you" />
             {!me ? (
-              <Empty title="Start with your profile">Import from Letterboxd or a Spotify screenshot, or type a few favourites, then save.</Empty>
+              <Empty title="Start with your profile">Connect an app or type in your top 5 books, films and artists above, and you will see who on campus shares them.</Empty>
             ) : matches.length === 0 ? (
               <Empty title="No one yet">Nobody on {user.domain} shares your taste so far. Add more to your profile, or add sample classmates to see how matching works.</Empty>
             ) : (
