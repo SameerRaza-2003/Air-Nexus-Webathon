@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/session";
 import { runDeadlineAgent } from "@/agents/deadlines";
-import { runAll } from "@/agents/orchestrator";
+import { runStep, isWorkflowAgent, type StepResult } from "@/agents/orchestrator";
 import { sendDigest } from "@/agents/alerts";
 import { ingestPortal } from "@/agents/portal";
 import { buildPlan } from "@/agents/planner";
@@ -25,13 +25,13 @@ export async function syncClassroom(): Promise<ActionResult> {
   }
 }
 
-export async function runAgents(): Promise<ActionResult> {
+/** Runs a single workflow step so the Today page can show progress agent by agent. */
+export async function runAgentStep(agent: string): Promise<StepResult> {
   const user = await requireUser();
-  const r = await runAll(user.email);
+  if (!isWorkflowAgent(agent)) throw new Error(`Unknown agent: ${agent}`);
+  const r = await runStep(user.email, agent);
   revalidatePath("/", "layout");
-  return r.failed
-    ? { ok: false, message: `${r.ran - r.failed} of ${r.ran} agents finished. See the log.` }
-    : { ok: true, message: `All ${r.ran} agents finished.` };
+  return r;
 }
 
 export async function emailDigest(): Promise<ActionResult> {

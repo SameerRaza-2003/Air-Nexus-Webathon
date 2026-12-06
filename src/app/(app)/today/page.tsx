@@ -9,7 +9,9 @@ import { Notifier } from "@/components/notifier";
 import { ActionButton } from "@/components/action-button";
 import { Badge, Card, CardHeader, Empty, PageHeader, cx } from "@/components/ui";
 import { fmt, relative, urgencyTone } from "@/lib/time";
-import { runAgents, emailDigest } from "../actions";
+import { WorkflowRunner } from "@/components/workflow-runner";
+import { WORKFLOW } from "@/agents/orchestrator";
+import { runAgentStep, emailDigest } from "../actions";
 
 function greeting() {
   const h = Number(fmt(Date.now(), "H"));
@@ -51,9 +53,7 @@ export default async function TodayPage() {
             <ActionButton action={emailDigest} pending="Sending…" variant="secondary">
               <Mail size={15} aria-hidden /> Email me this
             </ActionButton>
-            <ActionButton action={runAgents} pending="Agents working…">
-              Run all agents
-            </ActionButton>
+            <WorkflowRunner steps={WORKFLOW} run={runAgentStep} />
           </>
         }
       />
