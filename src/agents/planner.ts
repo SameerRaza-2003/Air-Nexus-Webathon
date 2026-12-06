@@ -150,7 +150,7 @@ export async function buildPlan(email: string, pushToCalendar: boolean) {
       calendarEventId = await upsertEvent(email, {
         janusId: id,
         summary: `Study · ${b.course.title}`,
-        description: `Planned by Janus: ${reason}`,
+        description: `Planned by Saathi: ${reason}`,
         start: b.start,
         end: b.end,
         colorId: "10",

@@ -149,7 +149,7 @@
   function idleLabel() {
     const sel = courseSelect();
     const n = sel ? [...sel.options].filter((o) => !isPlaceholder(o)).length : 0;
-    return n ? `Sync all ${n} courses to Janus` : "Sync this page to Janus";
+    return n ? `Sync all ${n} courses to Saathi` : "Sync this page to Saathi";
   }
 
   function setState(state, text) {
@@ -169,7 +169,7 @@
 
   async function finish(job) {
     await clearJob();
-    setState("busy", "Sending to Janus…");
+    setState("busy", "Sending to Saathi…");
     const text = [
       job.header,
       `This report shows one course at a time. Below are the marks for each of the ${job.results.length} courses, read one by one.`,

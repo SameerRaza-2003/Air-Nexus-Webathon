@@ -1,7 +1,7 @@
 import "server-only";
 import { db, agentRuns } from "@/db";
 
-export type AgentName = "Deadlines" | "Alerts" | "Portal" | "Planner" | "Hamkhayal" | "Internships" | "Janus";
+export type AgentName = "Deadlines" | "Alerts" | "Portal" | "Planner" | "Hamkhayal" | "Internships" | "Saathi";
 type Tone = "urgent" | "watch" | "safe" | "note" | "plain";
 
 export async function logRun(userEmail: string, agent: AgentName, summary: string, tone: Tone = "plain") {

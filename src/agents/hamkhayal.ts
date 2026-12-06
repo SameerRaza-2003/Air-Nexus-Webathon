@@ -38,7 +38,7 @@ export function mergeTaste(a: Taste, b: Partial<Taste>): Taste {
 const xml = new XMLParser({ ignoreAttributes: true });
 
 async function rss(url: string) {
-  const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 JanusBot" }, cache: "no-store" });
+  const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 SaathiBot" }, cache: "no-store" });
   if (!res.ok) throw new Error(`${new URL(url).hostname} returned ${res.status}`);
   const doc = xml.parse(await res.text());
   const items = doc?.rss?.channel?.item;

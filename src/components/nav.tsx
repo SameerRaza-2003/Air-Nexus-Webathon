@@ -19,8 +19,8 @@ export function Nav({ name, email, image }: { name: string; email: string; image
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-rule bg-sheet md:sticky md:top-0 md:h-dvh md:w-60 md:border-b-0 md:border-r">
       <div className="flex items-center justify-between px-5 py-5 md:block">
-        <Link href="/today" className="flex items-baseline gap-2" aria-label="Janus home">
-          <span className="display text-[30px]">Janus</span>
+        <Link href="/today" className="flex items-baseline gap-2" aria-label="Saathi home">
+          <span className="display text-[30px]">Saathi</span>
           <span className="eyebrow hidden md:inline">AU</span>
         </Link>
       </div>

@@ -14,6 +14,6 @@ export async function migrateDb() {
   try {
     await migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
   } catch (err) {
-    console.error("[janus] database migration failed", err);
+    console.error("[saathi] database migration failed", err);
   }
 }

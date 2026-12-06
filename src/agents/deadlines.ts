@@ -136,7 +136,7 @@ export async function runDeadlineAgent(email: string) {
           {
             janusId: it.id,
             summary: `${it.kind === "exam" ? "Exam" : it.kind === "quiz" ? "Quiz" : "Due"} · ${it.title} — ${course.name}`,
-            description: `${it.link ?? ""}\n\nAdded by Janus from ${it.source === "classroom" ? "Google Classroom" : "a course announcement"}.`,
+            description: `${it.link ?? ""}\n\nAdded by Saathi from ${it.source === "classroom" ? "Google Classroom" : "a course announcement"}.`,
             start: isTimed ? it.dueAt : it.dueAt - 30 * 60_000,
             end: isTimed ? it.dueAt + 60 * 60_000 : it.dueAt,
             colorId: KIND_COLOR[it.kind],

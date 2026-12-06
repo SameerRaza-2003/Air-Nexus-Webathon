@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Janus Sync",
+  "name": "Saathi Sync",
   "version": "0.2.0",
-  "description": "Send the marks, grades and attendance pages you are viewing on the AU student portal to Janus.",
+  "description": "Send the marks, grades and attendance pages you are viewing on the AU student portal to Saathi.",
   "permissions": ["storage"],
   "host_permissions": ["https://portals.au.edu.pk/*", "http://localhost:3000/*", "https://*.vercel.app/*"],
   "background": { "service_worker": "background.js" },
@@ -13,5 +13,5 @@
       "css": ["content.css"]
     }
   ],
-  "action": { "default_popup": "popup.html", "default_title": "Janus Sync" }
+  "action": { "default_popup": "popup.html", "default_title": "Saathi Sync" }
 }

@@ -20,7 +20,7 @@ const pillars = [
   {
     n: "02",
     title: "Study where your marks are thin",
-    body: "Sync your grade report from the AU portal. Janus ranks subjects by how much they need you and blocks study time around your classes.",
+    body: "Sync your grade report from the AU portal. Saathi ranks subjects by how much they need you and blocks study time around your classes.",
   },
   {
     n: "03",
@@ -39,7 +39,7 @@ export default async function Landing() {
   return (
     <main className="mx-auto max-w-6xl px-5 md:px-10">
       <header className="flex items-center justify-between py-6">
-        <span className="display text-[30px]">Janus</span>
+        <span className="display text-[30px]">Saathi</span>
         <a href="/api/auth/login" className="text-[14px] font-medium underline-offset-4 hover:underline">
           Sign in
         </a>
@@ -54,7 +54,7 @@ export default async function Landing() {
             <em className="text-urgent">watched over.</em>
           </h1>
           <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-ink-2">
-            Janus is a small team of agents that reads Classroom, your portal and your inbox so you don&apos;t have to,
+            Saathi is a small team of agents that reads Classroom, your portal and your inbox so you don&apos;t have to,
             and tells you what matters before it becomes a problem.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">

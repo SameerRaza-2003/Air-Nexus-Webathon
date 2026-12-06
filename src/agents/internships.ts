@@ -35,7 +35,7 @@ const analysisSchema = z.object({
   deadline: z.string().nullable().describe("Application deadline as ISO date, if stated"),
   requirements: z.array(z.string()).describe("Up to 5 concrete requirements: skills, degree year, location"),
   score: z.number().describe("0-100: how well the CV fits the requirements. Be strict; 70+ means clearly qualified"),
-  reasons: z.array(z.string()).describe("Exactly 3 short, specific reasons citing the CV and the listing, e.g. 'Has React project (Janus) matching their Next.js stack'"),
+  reasons: z.array(z.string()).describe("Exactly 3 short, specific reasons citing the CV and the listing, e.g. 'Has React project (Saathi) matching their Next.js stack'"),
   draftSubject: z.string().describe("Email subject, e.g. 'Application: Software Engineering Intern — Ali Raza, BSCS Air University'"),
   draftBody: z
     .string()

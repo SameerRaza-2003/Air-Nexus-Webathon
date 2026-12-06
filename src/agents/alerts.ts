@@ -57,7 +57,7 @@ function digestHtml(name: string, alerts: Alert[], upcoming: { title: string; co
     .map((u) => `<tr><td style="padding:6px 0;font:14px -apple-system,Segoe UI,sans-serif;color:#17140f">${u.title} <span style="color:#6f675b">· ${u.course}</span></td><td style="padding:6px 0;text-align:right;font:12px ui-monospace,monospace;color:#4a443b">${u.when}</td></tr>`)
     .join("");
   return `<div style="background:#f5f2ec;padding:32px 16px"><div style="max-width:560px;margin:0 auto;background:#fbf9f5;border:1px solid #ddd6ca;border-radius:10px;padding:28px">
-<div style="font:11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#6f675b">Janus · ${fmt(Date.now(), "EEEE d MMMM")}</div>
+<div style="font:11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#6f675b">Saathi · ${fmt(Date.now(), "EEEE d MMMM")}</div>
 <h1 style="font:400 32px/1.1 Georgia,serif;color:#17140f;margin:10px 0 18px">Good morning, ${name.split(" ")[0]}.</h1>
 ${alerts.length ? `<table style="width:100%;border-collapse:collapse">${alerts.map(row).join("")}</table>` : `<p style="font:14px sans-serif;color:#2f5d3a">Nothing urgent today.</p>`}
 ${up ? `<h2 style="font:400 20px Georgia,serif;margin:24px 0 6px;color:#17140f">Later this week</h2><table style="width:100%;border-collapse:collapse">${up}</table>` : ""}
@@ -82,7 +82,7 @@ export async function sendDigest(email: string) {
   const urgent = alerts.filter((a) => a.level === "urgent").length;
   await sendMail(email, {
     to: email,
-    subject: urgent ? `Janus: ${urgent} thing${urgent > 1 ? "s" : ""} need you today` : "Janus: your week at a glance",
+    subject: urgent ? `Saathi: ${urgent} thing${urgent > 1 ? "s" : ""} need you today` : "Saathi: your week at a glance",
     html: digestHtml(user.name, alerts, upcoming),
   });
   await db.update(users).set({ lastDigestAt: Date.now() }).where(eq(users.email, email));

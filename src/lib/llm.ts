@@ -5,13 +5,13 @@ import type { z } from "zod";
 
 const openrouter = createOpenRouter({
   apiKey: process.env.OPENROUTER_API_KEY,
-  headers: { "X-Title": "Janus" },
+  headers: { "X-Title": "Saathi" },
 });
 
 export const model = () => openrouter.chat(process.env.OPENROUTER_MODEL || "qwen/qwen4-35b-a3b");
 
 /**
- * Structured extraction. Every LLM call in Janus goes through here and returns
+ * Structured extraction. Every LLM call in Saathi goes through here and returns
  * data validated against a zod schema, never free text.
  */
 export async function extract<S extends z.ZodType>(opts: {

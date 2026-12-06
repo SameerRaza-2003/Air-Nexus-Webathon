@@ -12,9 +12,9 @@ const instrument = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Janus — your semester, watched over",
+  title: "Saathi — your semester, watched over",
   description:
-    "Deadlines from Classroom, grades from the portal, internships from your inbox and people who share your taste. Janus keeps an eye on all of it.",
+    "Deadlines from Classroom, grades from the portal, internships from your inbox and people who share your taste. Saathi keeps an eye on all of it.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

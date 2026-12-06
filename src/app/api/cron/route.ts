@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
       results[email] = `ok (${r.failed} failed)`;
     } catch (err) {
       results[email] = errorMessage(err);
-      await logRun(email, "Janus", `Daily run failed: ${errorMessage(err)}`, "urgent");
+      await logRun(email, "Saathi", `Daily run failed: ${errorMessage(err)}`, "urgent");
     }
   }
   return NextResponse.json({ users: all.length, results });

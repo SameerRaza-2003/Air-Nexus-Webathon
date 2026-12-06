@@ -58,7 +58,7 @@ export default async function InternshipsPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-[14px] text-ink-2">Upload a PDF. Janus reads it once and attaches it to applications.</p>
+              <p className="text-[14px] text-ink-2">Upload a PDF. Saathi reads it once and attaches it to applications.</p>
             )}
             <ActionForm action={uploadCv} submit={user.cvName ? "Replace CV" : "Upload CV"} pending="Reading CV…" row>
               <input

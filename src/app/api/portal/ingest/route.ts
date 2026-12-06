@@ -15,7 +15,7 @@ export function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: cors });
 }
 
-/** Called by the Janus browser extension with the text of a portal page the student is viewing. */
+/** Called by the Saathi browser extension with the text of a portal page the student is viewing. */
 export async function POST(req: NextRequest) {
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return NextResponse.json({ error: "Missing sync token" }, { status: 401, headers: cors });

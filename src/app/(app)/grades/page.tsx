@@ -61,7 +61,7 @@ export default async function GradesPage() {
                   </Link>{" "}
                   into its popup.
                 </li>
-                <li>Open your marks or attendance page on portals.au.edu.pk and press “Sync this page to Janus”.</li>
+                <li>Open your marks or attendance page on portals.au.edu.pk and press “Sync this page to Saathi”.</li>
               </ol>
               <p className="mt-3 text-[13px] text-ink-3">Your portal password never leaves your browser.</p>
             </div>

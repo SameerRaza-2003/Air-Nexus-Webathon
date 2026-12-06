@@ -1,4 +1,4 @@
-# Janus
+# Saathi
 
 A small team of agents for university students (built for Air University): deadlines from Google Classroom on your calendar, alerts before things are due, grades from the student portal turned into a study plan, internships from your inbox matched against your CV, and **Hamkhayal**, for finding classmates who share your taste.
 
@@ -31,12 +31,12 @@ npm run dev
 4. Put the client ID and secret in `.env.local`.
 
 ### Portal extension
-`chrome://extensions` → Developer mode → Load unpacked → `extension/`. Paste the Janus URL and sync token from Settings into the popup, then press **Sync this page to Janus** on your marks or attendance page.
+`chrome://extensions` → Developer mode → Load unpacked → `extension/`. Paste the Saathi URL and sync token from Settings into the popup, then press **Sync this page to Saathi** on your marks or attendance page.
 
 ## Deploy (Vercel + Turso)
 
 ```bash
-turso db create janus && turso db show janus --url && turso db tokens create janus
+turso db create saathi && turso db show saathi --url && turso db tokens create saathi
 DATABASE_URL=libsql://... DATABASE_AUTH_TOKEN=... npx drizzle-kit push
 vercel --prod   # set the same env vars, with APP_URL=https://<your-domain>
 ```

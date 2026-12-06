@@ -9,13 +9,13 @@ export default async function SettingsPage() {
   const user = await requireUser();
   return (
     <>
-      <PageHeader eyebrow="Settings" title="How Janus works for you" />
+      <PageHeader eyebrow="Settings" title="How Saathi works for you" />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader eyebrow="Portal agent" title="Browser extension" />
           <div className="flex flex-col gap-4 px-5 py-5 text-[14px] text-ink-2">
             <p>
-              The AU portal signs in with Google and reCAPTCHA, so Janus never asks for your password. The extension sends only
+              The AU portal signs in with Google and reCAPTCHA, so Saathi never asks for your password. The extension sends only
               the page you are looking at when you press its button.
             </p>
             <ol className="list-decimal space-y-1.5 pl-5">
@@ -23,10 +23,10 @@ export default async function SettingsPage() {
                 Open <code className="num">chrome://extensions</code>, turn on Developer mode, choose “Load unpacked” and pick the{" "}
                 <code className="num">extension</code> folder of this project.
               </li>
-              <li>Open the Janus Sync popup and paste the two values below.</li>
-              <li>On portals.au.edu.pk, open your marks, grades or attendance page and press “Sync this page to Janus”.</li>
+              <li>Open the Saathi Sync popup and paste the two values below.</li>
+              <li>On portals.au.edu.pk, open your marks, grades or attendance page and press “Sync this page to Saathi”.</li>
             </ol>
-            <Field label="Janus URL">
+            <Field label="Saathi URL">
               <input readOnly value={appUrl()} className={cx(inputClass, "num")} />
             </Field>
             <Field label="Sync token" hint="Anyone with this token can send portal pages to your account.">
@@ -51,7 +51,7 @@ export default async function SettingsPage() {
             <CardHeader eyebrow="Google" title="Connected account" />
             <div className="px-5 py-5 text-[14px] text-ink-2">
               <p>
-                Signed in as <strong>{user.email}</strong>. Janus reads Classroom (read-only), adds events to your calendar, reads
+                Signed in as <strong>{user.email}</strong>. Saathi reads Classroom (read-only), adds events to your calendar, reads
                 mail that mentions internships and sends only the applications you approve or allow with Autopilot.
               </p>
               <p className="mt-3 text-[13px] text-ink-3">
