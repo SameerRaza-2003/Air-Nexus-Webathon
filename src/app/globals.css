@@ -99,7 +99,7 @@ body {
 
 @media print {
   aside,
-  nav[aria-label="Grades sections"],
+  nav[data-subtabs],
   #janus-sync,
   button {
     display: none !important;

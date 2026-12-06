@@ -101,6 +101,10 @@ export type Match = {
   shared: Partial<Record<Category, string[]>>;
   status: "none" | "sent" | "received" | "connected";
   links: Links;
+  /** The note on the request between you (theirs if they asked, yours if you did). */
+  note: string | null;
+  /** When the request was made, if there is one. */
+  since: number | null;
 };
 
 export function similarity(a: Taste, b: Taste) {
@@ -144,6 +148,8 @@ export async function findMatches(email: string): Promise<Match[]> {
         shared,
         status,
         links: status === "connected" ? o.links : {},
+        note: inc?.note || out?.note || null,
+        since: inc?.createdAt ?? out?.createdAt ?? null,
       };
     })
     .filter((m) => m.score > 0 || m.status !== "none")

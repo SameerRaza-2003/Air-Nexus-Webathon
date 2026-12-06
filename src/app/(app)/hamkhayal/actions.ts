@@ -74,7 +74,7 @@ async function readScreenshot(form: FormData, hint: string) {
 const count = (t: Partial<Taste>) => CATEGORIES.reduce((s, c) => s + (t[c]?.length ?? 0), 0);
 
 function done(message: string): ActionResult {
-  revalidatePath("/hamkhayal");
+  revalidatePath("/hamkhayal", "layout");
   return { ok: true, message };
 }
 
