@@ -1,3 +1,4 @@
+import { mkdir, writeFile } from "node:fs/promises";
 import { NextResponse, type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { db, users } from "@/db";
@@ -24,6 +25,11 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => null)) as { url?: string; title?: string; text?: string } | null;
   if (!body?.text || body.text.length < 40) {
     return NextResponse.json({ error: "Page text is empty" }, { status: 400, headers: cors });
+  }
+  if (process.env.NODE_ENV === "development") {
+    // Keep the last synced page locally (portal-pages/ is gitignored) to debug what the portal sends.
+    await mkdir("portal-pages", { recursive: true });
+    await writeFile("portal-pages/last.txt", [body.title ?? "", body.url ?? "", "", body.text].join("\n")).catch(() => {});
   }
   try {
     const r = await ingestPortal(user.email, { url: body.url, title: body.title, text: body.text });
