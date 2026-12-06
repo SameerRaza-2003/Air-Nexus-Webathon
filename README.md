@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Janus
 
-## Getting Started
+A small team of agents for university students (built for Air University): deadlines from Google Classroom on your calendar, alerts before things are due, grades from the student portal turned into a study plan, internships from your inbox matched against your CV, and **Hamkhayal**, for finding classmates who share your taste.
 
-First, run the development server:
+## Agents
+
+| Agent | Reads | Does |
+| --- | --- | --- |
+| Deadlines | Google Classroom coursework, submissions, announcements | Adds every pending item to Google Calendar with reminders; pulls quiz and exam dates out of announcements |
+| Alerts | Deadlines, attendance | Overdue / due-in-24h / this-week alerts, browser notifications, emailed digest |
+| Portal | AU portal pages (browser extension, or paste / screenshot) | Extracts marks, credit hours and attendance per course |
+| Planner | Marks, deadlines, your calendar | Ranks subjects by weakness × credit hours × how close the next assessment is; schedules study blocks in free time |
+| Hamkhayal | Letterboxd RSS, Goodreads RSS, Spotify/Strava screenshots, your profile | Matches you with people at your university by shared music, films, books, sports and hobbies |
+| Internships | Gmail | Finds internship mail, scores it against your CV, drafts the application; sends it with your CV when the listing only needs an email (Autopilot) |
+
+The orchestrator runs them in order (button on Today, and daily via Vercel Cron at 07:00 PKT).
+
+## Run locally
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in the values
+npx drizzle-kit push         # creates janus.db
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Google OAuth
+1. Google Cloud Console → new project → enable **Google Classroom API**, **Google Calendar API**, **Gmail API**.
+2. OAuth consent screen → External, Testing → add your university Google account as a test user.
+3. Credentials → OAuth client ID (Web) → redirect URI `http://localhost:3000/api/auth/callback/google` (and your deployed URL).
+4. Put the client ID and secret in `.env.local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Portal extension
+`chrome://extensions` → Developer mode → Load unpacked → `extension/`. Paste the Janus URL and sync token from Settings into the popup, then press **Sync this page to Janus** on your marks or attendance page.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy (Vercel + Turso)
 
-## Learn More
+```bash
+turso db create janus && turso db show janus --url && turso db tokens create janus
+DATABASE_URL=libsql://... DATABASE_AUTH_TOKEN=... npx drizzle-kit push
+vercel --prod   # set the same env vars, with APP_URL=https://<your-domain>
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Stack
+Next.js 16 (app router, server actions), Drizzle + libSQL, Vercel AI SDK with OpenRouter (`qwen/qwen4-35b-a3b`, structured outputs only), Google REST APIs over `fetch`.
