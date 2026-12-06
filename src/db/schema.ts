@@ -134,3 +134,13 @@ export const agentRuns = sqliteTable("agent_runs", {
   tone: text("tone").$type<"urgent" | "watch" | "safe" | "note" | "plain">().notNull().default("plain"),
   createdAt: integer("created_at").notNull().$defaultFn(now),
 });
+
+export type SemesterCourse = { title: string; creditHours: number; grade: string; gradePoints: number | null };
+export type Semester = { number: number | null; term: string; sgpa: number | null; cgpa: number | null; courses: SemesterCourse[] };
+
+/** Past semesters from the portal's Grade Report, one row per student. */
+export const transcripts = sqliteTable("transcripts", {
+  userEmail: text("user_email").primaryKey(),
+  semesters: text("semesters", { mode: "json" }).$type<Semester[]>().notNull().default([]),
+  updatedAt: integer("updated_at").notNull().$defaultFn(now),
+});

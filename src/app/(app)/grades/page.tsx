@@ -9,6 +9,7 @@ import { ImportForm } from "@/components/import-form";
 import { Badge, Card, CardHeader, Empty, PageHeader, cx } from "@/components/ui";
 import { fmt, dayKey } from "@/lib/time";
 import { importMarks, makePlan } from "../actions";
+import { GradesTabs } from "./tabs";
 
 function pctTone(p: number | null) {
   if (p == null) return "text-ink-3";
@@ -44,6 +45,7 @@ export default async function GradesPage() {
           </>
         }
       />
+      <GradesTabs />
 
       {ranked.length === 0 ? (
         <div className="grid gap-6 lg:grid-cols-2">

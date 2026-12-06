@@ -244,7 +244,8 @@
 
     setState("busy", "Reading page…");
     const res = await send({ url: location.href, title: document.title, text: pageText().slice(0, 60000) });
-    if (res?.ok) setState("ok", `Synced ${res.updated} course${res.updated === 1 ? "" : "s"} (${res.kind})`);
+    const noun = res?.kind === "grades" ? "semester" : "course";
+    if (res?.ok) setState("ok", `Synced ${res.updated} ${noun}${res.updated === 1 ? "" : "s"} (${res.kind})`);
     else setState("error", res?.error || "Sync failed");
   });
 

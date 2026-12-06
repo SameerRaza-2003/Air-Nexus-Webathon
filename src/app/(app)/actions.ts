@@ -56,8 +56,11 @@ export async function importMarks(_: ActionResult, form: FormData): Promise<Acti
   if (!text && !image) return { ok: false, message: "Paste the page text or attach a screenshot." };
   try {
     const r = await ingestPortal(user.email, { text, image, title: "Manual import" });
-    revalidatePath("/grades");
-    return { ok: true, message: `Updated ${r.updated} courses from your ${r.kind} page.` };
+    revalidatePath("/grades", "layout");
+    return {
+      ok: true,
+      message: r.kind === "grades" ? `Read ${r.updated} semesters from your grade report.` : `Updated ${r.updated} courses from your ${r.kind} page.`,
+    };
   } catch (err) {
     return { ok: false, message: errorMessage(err) };
   }

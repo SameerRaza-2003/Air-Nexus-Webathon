@@ -96,3 +96,18 @@ body {
     transition-duration: 1ms !important;
   }
 }
+
+@media print {
+  aside,
+  nav[aria-label="Grades sections"],
+  #janus-sync,
+  button {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  details:not([open]) > *:not(summary) {
+    display: revert;
+  }
+}
