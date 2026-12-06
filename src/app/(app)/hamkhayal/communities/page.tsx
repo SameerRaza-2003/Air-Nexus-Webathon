@@ -55,7 +55,7 @@ export default async function CommunitiesPage() {
           <Empty
             title="Tell us what you like first"
             action={
-              <ButtonLink href="/hamkhayal" variant="primary">
+              <ButtonLink href="/hamkhayal/profile" variant="primary">
                 Build your profile
               </ButtonLink>
             }

@@ -41,7 +41,7 @@ export default async function MatchesPage() {
           <Empty
             title="Your profile is empty"
             action={
-              <ButtonLink href="/hamkhayal" variant="primary">
+              <ButtonLink href="/hamkhayal/profile" variant="primary">
                 Build your profile
               </ButtonLink>
             }
@@ -101,8 +101,8 @@ export default async function MatchesPage() {
           {connected.length > 0 && (
             <p className="border-t border-rule-2 px-5 py-3 text-[12px] text-ink-3">
               Only people you&apos;re connected with see your links. Edit them on{" "}
-              <Link href="/hamkhayal" className="underline underline-offset-4">
-                Discover
+              <Link href="/hamkhayal/profile" className="underline underline-offset-4">
+                My profile
               </Link>
               .
             </p>

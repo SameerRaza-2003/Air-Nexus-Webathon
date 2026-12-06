@@ -160,3 +160,5 @@ export const communityInterests = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.userEmail, t.communityId] })],
 );
+
+export type Profile = typeof profiles.$inferSelect;
