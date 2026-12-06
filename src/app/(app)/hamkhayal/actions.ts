@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
-import { db, profiles, type Links, type Taste } from "@/db";
+import { and, eq } from "drizzle-orm";
+import { db, profiles, communityInterests, type Links, type Taste } from "@/db";
+import { COMMUNITIES } from "@/agents/communities";
 import { requireUser, type User } from "@/lib/session";
 import {
   CATEGORIES,
@@ -234,4 +235,22 @@ export async function addDemoClassmates(): Promise<ActionResult> {
   const user = await requireUser();
   const n = await seedDemo(user.email);
   return done(n ? `Added ${n} sample classmates.` : "Sample classmates are up to date.");
+}
+
+/* ---------- Communities ---------- */
+
+export async function toggleCommunity(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireUser();
+  const id = String(form.get("id") || "");
+  const community = COMMUNITIES.find((c) => c.id === id);
+  if (!community) return { ok: false, message: "Unknown community." };
+  const where = and(eq(communityInterests.userEmail, user.email), eq(communityInterests.communityId, id));
+  const existing = await db.query.communityInterests.findFirst({ where });
+  if (existing) {
+    await db.delete(communityInterests).where(where);
+    return done(`Removed ${community.name}.`);
+  }
+  await db.insert(communityInterests).values({ userEmail: user.email, communityId: id });
+  await logRun(user.email, "Hamkhayal", `Marked ${community.name} as interested. Their next meet: ${community.meets}.`, "note");
+  return done(`Added ${community.name} to your communities.`);
 }

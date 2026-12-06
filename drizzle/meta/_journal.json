@@ -22,6 +22,13 @@
       "when": 1796542168751,
       "tag": "0002_attendance_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796543420121,
+      "tag": "0003_community_interests",
+      "breakpoints": true
     }
   ]
 }

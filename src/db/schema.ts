@@ -147,3 +147,14 @@ export const transcripts = sqliteTable("transcripts", {
   semesters: text("semesters", { mode: "json" }).$type<Semester[]>().notNull().default([]),
   updatedAt: integer("updated_at").notNull().$defaultFn(now),
 });
+
+/** Communities (societies, clubs) a student has marked as interested. */
+export const communityInterests = sqliteTable(
+  "community_interests",
+  {
+    userEmail: text("user_email").notNull(),
+    communityId: text("community_id").notNull(),
+    createdAt: integer("created_at").notNull().$defaultFn(now),
+  },
+  (t) => [primaryKey({ columns: [t.userEmail, t.communityId] })],
+);

@@ -10,6 +10,7 @@ export function HamkhayalTabs({ matches }: { matches: Match[] }) {
       tabs={[
         { href: "/hamkhayal", label: "Discover" },
         { href: "/hamkhayal/matches", label: "My matches", count: requests || connected, alert: requests > 0 },
+        { href: "/hamkhayal/communities", label: "Communities" },
       ]}
     />
   );
