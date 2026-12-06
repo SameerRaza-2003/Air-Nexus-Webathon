@@ -14,7 +14,15 @@ export const SCOPES = [
   "https://www.googleapis.com/auth/gmail.send",
 ];
 
-export const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+/** Public base URL. On Vercel a localhost APP_URL is ignored in favour of the production domain. */
+export const appUrl = () => {
+  const configured = process.env.APP_URL?.replace(/\/$/, "");
+  const onVercel = process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (onVercel && (!configured || configured.includes("localhost"))) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  return configured || "http://localhost:3000";
+};
 export const redirectUri = () => `${appUrl()}/api/auth/callback/google`;
 
 export function authorizeUrl(state: string) {
