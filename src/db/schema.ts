@@ -50,6 +50,9 @@ export const courses = sqliteTable(
     percent: real("percent"),
     grade: text("grade"),
     attendance: real("attendance"),
+    /** Classes attended and classes held so far, from the Attendance Report. */
+    attended: integer("attended"),
+    held: integer("held"),
     updatedAt: integer("updated_at").notNull().$defaultFn(now),
   },
   (t) => [primaryKey({ columns: [t.userEmail, t.code] })],

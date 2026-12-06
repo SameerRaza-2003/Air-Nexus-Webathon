@@ -11,11 +11,15 @@ const schema = z.object({
   pageKind: z.enum(["marks", "grades", "attendance", "timetable", "other"]),
   courses: z.array(
     z.object({
-      code: z.string().describe("Course code like CS-301. If absent, a short slug of the title."),
+      code: z
+        .string()
+        .describe("The course code exactly as written on the page, with any prefix and number, e.g. F-26-Information Security-732 or CS-301. Only if the page shows no code, use the course title as written."),
       title: z.string(),
       creditHours: z.number().nullable(),
       grade: z.string().nullable().describe("Letter grade if shown, e.g. B+"),
       attendancePercent: z.number().nullable(),
+      classesAttended: z.number().nullable().describe("Classes attended so far (the ATTS / attended count, not hours)"),
+      classesHeld: z.number().nullable().describe("Classes held so far (the Total column, not Total Hrs)"),
       assessments: z
         .array(
           z.object({
@@ -29,6 +33,14 @@ const schema = z.object({
     }),
   ),
 });
+
+/** "F-26-Information Security Lab-733", "INFORMATION-SECURITY-LAB" and "Information Security Lab" all give the same key. */
+export function courseKey(s: string) {
+  let k = s.toLowerCase().trim().replace(/^[a-z]-\d{2}-/, "");
+  // Section numbers trail title-style codes ("…Security Lab-733"); short codes like CS-301 keep theirs.
+  if (/\s/.test(k)) k = k.replace(/-\d+$/, "");
+  return k.replace(/[^a-z0-9]+/g, " ").trim();
+}
 
 export type PortalInput = { url?: string; title?: string; text?: string; image?: { base64: string; mediaType: string } };
 
@@ -65,7 +77,7 @@ const transcriptSchema = z.object({
 
 /** The Grade Report lists every past semester with SGPA, not marks for the current one. */
 export function isGradeReport(input: PortalInput) {
-  return /grades*report|gradereport|transcript/i.test(`${input.url ?? ""} ${input.title ?? ""}`) || /SGPA/.test(input.text ?? "");
+  return /grade\s*report|transcript/i.test(`${input.url ?? ""} ${input.title ?? ""}`) || /\bSGPA\b/.test(input.text ?? "");
 }
 
 async function ingestTranscript(email: string, input: PortalInput) {
@@ -106,12 +118,17 @@ export async function ingestPortal(email: string, input: PortalInput) {
   ];
   const out = await extract({ schema, system, messages });
 
+  // Different portal pages (and different model runs) write the same course differently,
+  // e.g. "F-26-Information Security-732" vs "INFORMATION-SECURITY". Match on a normalised key.
+  const known = await db.query.courses.findMany({ where: eq(courses.userEmail, email) });
+  const byKey = new Map<string, (typeof known)[number]>();
+  for (const k of known) for (const v of [k.code, k.title]) byKey.set(courseKey(v), k);
+
   let updated = 0;
   for (const c of out.courses) {
-    const code = c.code.trim().toUpperCase();
-    const existing = await db.query.courses.findFirst({
-      where: and(eq(courses.userEmail, email), eq(courses.code, code)),
-    });
+    const existing =
+      known.find((k) => k.code === c.code.trim().toUpperCase()) ?? byKey.get(courseKey(c.code)) ?? byKey.get(courseKey(c.title));
+    const code = existing?.code ?? c.code.trim().toUpperCase();
     const assessments: Assessment[] = c.assessments.length ? c.assessments : (existing?.assessments ?? []);
     const row = {
       title: c.title || existing?.title || code,
@@ -119,21 +136,29 @@ export async function ingestPortal(email: string, input: PortalInput) {
       assessments,
       percent: currentPercent(assessments) ?? existing?.percent ?? null,
       grade: c.grade ?? existing?.grade ?? null,
-      attendance: c.attendancePercent ?? existing?.attendance ?? null,
+      attendance: c.attendancePercent ?? (c.classesHeld ? (100 * (c.classesAttended ?? 0)) / c.classesHeld : null) ?? existing?.attendance ?? null,
+      attended: c.classesAttended ?? existing?.attended ?? null,
+      held: c.classesHeld ?? existing?.held ?? null,
       updatedAt: Date.now(),
     };
     if (existing) await db.update(courses).set(row).where(and(eq(courses.userEmail, email), eq(courses.code, code)));
-    else await db.insert(courses).values({ userEmail: email, code, ...row });
+    else {
+      await db.insert(courses).values({ userEmail: email, code, ...row });
+      const added = { userEmail: email, code, ...row };
+      known.push(added);
+      byKey.set(courseKey(code), added);
+      byKey.set(courseKey(row.title), added);
+    }
     updated++;
   }
 
-  const lowAtt = out.courses.filter((c) => c.attendancePercent != null && c.attendancePercent < 80);
+  const lowAtt = out.courses.filter((c) => c.attendancePercent != null && c.attendancePercent < 75);
   await logRun(
     email,
     "Portal",
     `Read your ${out.pageKind} page and updated ${updated} course${updated === 1 ? "" : "s"}` +
-      (lowAtt.length ? `. Attendance is under 80% in ${lowAtt.map((c) => c.title).join(", ")}.` : "."),
-    lowAtt.length ? "watch" : "note",
+      (lowAtt.length ? `. Attendance is short (under 75%) in ${lowAtt.map((c) => c.title).join(", ")}.` : "."),
+    lowAtt.length ? "urgent" : "note",
   );
   return { kind: out.pageKind, updated };
 }

@@ -129,6 +129,24 @@
     });
   }
 
+  /**
+   * Paged tables (DataTables "Show 10 entries") only keep one page in the DOM.
+   * Switch them to the largest page size so every row is read.
+   */
+  async function showAllRows() {
+    const lengths = [...document.querySelectorAll(".dataTables_length select, .dt-length select, select[name$=\"_length\"]")];
+    let changed = false;
+    for (const sel of lengths) {
+      const opts = [...sel.options];
+      const all = opts.find((o) => o.value === "-1") || opts.sort((a, b) => Number(b.value) - Number(a.value))[0];
+      if (all && sel.value !== all.value) {
+        choose(sel, all.value);
+        changed = true;
+      }
+    }
+    if (changed) await sleep(800);
+  }
+
   /* ---------- Job state (survives a page reload if the portal posts back on select) ---------- */
 
   const loadJob = async () => {
@@ -243,6 +261,7 @@
     }
 
     setState("busy", "Reading page…");
+    await showAllRows();
     const res = await send({ url: location.href, title: document.title, text: pageText().slice(0, 60000) });
     const noun = res?.kind === "grades" ? "semester" : "course";
     if (res?.ok) setState("ok", `Synced ${res.updated} ${noun}${res.updated === 1 ? "" : "s"} (${res.kind})`);

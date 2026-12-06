@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Saathi Sync",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Send the marks, grades and attendance pages you are viewing on the AU student portal to Saathi.",
   "permissions": ["storage"],
   "host_permissions": ["https://portals.au.edu.pk/*", "http://localhost:3000/*", "https://*.vercel.app/*"],

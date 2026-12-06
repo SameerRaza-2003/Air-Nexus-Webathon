@@ -7,6 +7,7 @@ import { cx } from "@/components/ui";
 const TABS = [
   { href: "/grades", label: "Marks & study plan" },
   { href: "/grades/history", label: "Grade history" },
+  { href: "/grades/attendance", label: "Attendance" },
 ];
 
 export function GradesTabs() {

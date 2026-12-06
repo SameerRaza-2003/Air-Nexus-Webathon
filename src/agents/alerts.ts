@@ -3,6 +3,7 @@ import { and, asc, eq, gte, ne } from "drizzle-orm";
 import { db, deadlines, courses, users } from "@/db";
 import { sendMail } from "@/lib/google/gmail";
 import { fmt, relative } from "@/lib/time";
+import { attendanceAdvice, attendanceRisk } from "@/lib/attendance";
 import { logRun } from "./log";
 
 export type Alert = {
@@ -37,13 +38,14 @@ export async function computeAlerts(email: string): Promise<Alert[]> {
     }
   }
   for (const c of subjects) {
-    if (c.attendance != null && c.attendance < 80) {
+    const risk = attendanceRisk(c);
+    if (risk.status === "short" || risk.status === "risk") {
       alerts.push({
         id: `att_${c.code}`,
-        level: c.attendance < 75 ? "urgent" : "watch",
-        title: `Attendance ${c.attendance.toFixed(0)}% in ${c.title}`,
-        detail: c.attendance < 75 ? "Below 75%. You risk being barred from the final." : "Close to the 75% line. Avoid missing the next classes.",
-        href: "/grades",
+        level: risk.status === "short" ? "urgent" : "watch",
+        title: `Attendance ${risk.percent!.toFixed(0)}% in ${c.title}`,
+        detail: attendanceAdvice(risk),
+        href: "/grades/attendance",
       });
     }
   }

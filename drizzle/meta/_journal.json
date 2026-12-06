@@ -15,6 +15,13 @@
       "when": 1796541861176,
       "tag": "0001_grade_history",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796542168751,
+      "tag": "0002_attendance_counts",
+      "breakpoints": true
     }
   ]
 }
