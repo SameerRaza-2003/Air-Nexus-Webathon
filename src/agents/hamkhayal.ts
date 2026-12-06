@@ -1,10 +1,11 @@
 import "server-only";
 import { z } from "zod";
-import { and, eq, ne, or } from "drizzle-orm";
+import { and, eq, inArray, like, ne, or } from "drizzle-orm";
 import { XMLParser } from "fast-xml-parser";
 import { db, profiles, connections, users, type Taste, type Links } from "@/db";
 import { extract } from "@/lib/llm";
 import { logRun } from "./log";
+import { DEMO } from "./hamkhayal-demo";
 
 export const CATEGORIES = ["music", "films", "books", "sports", "hobbies"] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -164,61 +165,49 @@ export async function connect(email: string, to: string, note: string) {
   await logRun(email, "Hamkhayal", `Connection ${incoming || target.isDemo ? "made" : "request sent"} with ${target.displayName}.`, "safe");
 }
 
-const DEMO: { name: string; program: string; semester: number; bio: string; taste: Taste; links: Links }[] = [
-  {
-    name: "Ayesha Khan", program: "BS Computer Science", semester: 5, bio: "Runs the F-9 park loop on Sundays. Will talk about A24 films for hours.",
-    taste: { music: ["Radiohead", "Arctic Monkeys", "Hasan Raheem", "indie rock"], films: ["Past Lives", "Aftersun", "Everything Everywhere All at Once", "Joyland"], books: ["Norwegian Wood", "The Midnight Library"], sports: ["running", "badminton"], hobbies: ["photography", "journaling"] },
-    links: { letterboxd: "https://letterboxd.com/", spotify: "https://open.spotify.com/", instagram: "https://instagram.com/" },
-  },
-  {
-    name: "Hamza Siddiqui", program: "BS Software Engineering", semester: 5, bio: "Cricket on weekends, lo-fi while coding, always up for chai at the cafeteria.",
-    taste: { music: ["Atif Aslam", "Ali Sethi", "Talha Anjum", "lo-fi"], films: ["Interstellar", "The Dark Knight", "Oppenheimer"], books: ["Atomic Habits"], sports: ["cricket", "football"], hobbies: ["gaming", "chess"] },
-    links: { spotify: "https://open.spotify.com/", instagram: "https://instagram.com/" },
-  },
-  {
-    name: "Zainab Malik", program: "BS Artificial Intelligence", semester: 3, bio: "Reading my way through Murakami. Cycling when the weather allows.",
-    taste: { music: ["Radiohead", "Mitski", "Phoebe Bridgers", "indie rock"], films: ["Past Lives", "Lady Bird", "Aftersun", "Perfect Days"], books: ["Norwegian Wood", "Kafka on the Shore", "Pachinko"], sports: ["cycling", "running"], hobbies: ["film photography", "journaling", "photography"] },
-    links: { letterboxd: "https://letterboxd.com/", goodreads: "https://goodreads.com/", strava: "https://strava.com/" },
-  },
-  {
-    name: "Usman Tariq", program: "BS Cyber Security", semester: 7, bio: "CTFs, gym at 6am, and too many anime episodes.",
-    taste: { music: ["The Weeknd", "Kendrick Lamar", "hip hop"], films: ["Dune: Part Two", "Spider-Man: Across the Spider-Verse", "Oppenheimer"], books: ["Dune"], sports: ["gym", "football"], hobbies: ["anime", "ctf", "gaming"] },
-    links: { instagram: "https://instagram.com/" },
-  },
-  {
-    name: "Mahnoor Ali", program: "BS Computer Science", semester: 5, bio: "Coke Studio on repeat. Looking for people to go hiking at Trail 5.",
-    taste: { music: ["Ali Sethi", "Hasan Raheem", "Abdul Hannan", "Coke Studio"], films: ["Joyland", "Past Lives", "La La Land"], books: ["The Alchemist", "Pachinko"], sports: ["hiking", "badminton"], hobbies: ["painting", "baking"] },
-    links: { spotify: "https://open.spotify.com/", letterboxd: "https://letterboxd.com/" },
-  },
-  {
-    name: "Bilal Ahmed", program: "BS Data Science", semester: 3, bio: "Formula 1 and football. Strava says I ran 400 km this year.",
-    taste: { music: ["Coldplay", "Arctic Monkeys", "Imagine Dragons"], films: ["Rush", "Ford v Ferrari", "Interstellar"], books: ["Shoe Dog", "Atomic Habits"], sports: ["running", "football", "formula 1"], hobbies: ["gaming", "podcasts"] },
-    links: { strava: "https://strava.com/", instagram: "https://instagram.com/" },
-  },
-  {
-    name: "Fatima Noor", program: "BS Software Engineering", semester: 7, bio: "Debate society, classic literature, and very strong opinions about biryani.",
-    taste: { music: ["Nusrat Fateh Ali Khan", "Abida Parveen", "qawwali", "Lana Del Rey"], films: ["Pride & Prejudice", "Little Women", "Lady Bird"], books: ["Pride and Prejudice", "Anna Karenina", "The Secret History"], sports: ["table tennis"], hobbies: ["debating", "calligraphy", "journaling"] },
-    links: { goodreads: "https://goodreads.com/", instagram: "https://instagram.com/" },
-  },
-  {
-    name: "Ali Raza", program: "BS Computer Science", semester: 5, bio: "Guitarist in a band nobody has heard of yet. Indie everything.",
-    taste: { music: ["Radiohead", "Arctic Monkeys", "Mitski", "Kaavish", "indie rock"], films: ["Whiplash", "Aftersun", "Inside Llewyn Davis"], books: ["Norwegian Wood"], sports: ["running", "swimming"], hobbies: ["guitar", "photography"] },
-    links: { spotify: "https://open.spotify.com/", letterboxd: "https://letterboxd.com/" },
-  },
-];
+const demoEmail = (i: number, domain: string) => `demo${i + 1}@${domain}`;
 
-/** Adds sample classmates on the user's university domain so matching can be shown on a fresh install. */
+/**
+ * Adds (or refreshes) the sample classmates on the user's university domain, and has a few of them
+ * send the user a connection request. Safe to call repeatedly.
+ */
 export async function seedDemo(email: string) {
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (!user) throw new Error("Unknown user");
   let added = 0;
   for (const [i, d] of DEMO.entries()) {
-    const demoEmail = `demo${i + 1}@${user.domain}`;
-    const res = await db
-      .insert(profiles)
-      .values({ userEmail: demoEmail, displayName: d.name, domain: user.domain, program: d.program, semester: d.semester, bio: d.bio, taste: d.taste, links: d.links, isDemo: true })
-      .onConflictDoNothing();
-    if (res.rowsAffected) added++;
+    const values = { displayName: d.name, program: d.program, semester: d.semester, bio: d.bio, taste: d.taste, links: d.links };
+    const existing = await db.query.profiles.findFirst({ where: eq(profiles.userEmail, demoEmail(i, user.domain)) });
+    if (existing && !existing.isDemo) continue;
+    if (existing) await db.update(profiles).set(values).where(eq(profiles.userEmail, existing.userEmail));
+    else {
+      await db.insert(profiles).values({ userEmail: demoEmail(i, user.domain), domain: user.domain, isDemo: true, ...values });
+      added++;
+    }
+  }
+  for (const [i, d] of DEMO.entries()) {
+    if (!d.requestNote) continue;
+    const from = demoEmail(i, user.domain);
+    const any = await db.query.connections.findFirst({
+      where: or(and(eq(connections.from, from), eq(connections.to, email)), and(eq(connections.from, email), eq(connections.to, from))),
+    });
+    if (!any) await db.insert(connections).values({ from, to: email, note: d.requestNote, status: "pending" });
   }
   return added;
+}
+
+/** True when this user has not met the sample classmates yet (no sample profiles, or no requests from them). */
+export async function needsDemo(email: string, domain: string) {
+  const demos = await db.query.profiles.findMany({
+    where: and(eq(profiles.domain, domain), eq(profiles.isDemo, true)),
+    columns: { userEmail: true },
+  });
+  if (demos.length < DEMO.length) return true;
+  const edge = await db.query.connections.findFirst({
+    where: or(
+      and(eq(connections.to, email), inArray(connections.from, demos.map((d) => d.userEmail))),
+      and(eq(connections.from, email), like(connections.to, `demo%@${domain}`)),
+    ),
+  });
+  return !edge;
 }

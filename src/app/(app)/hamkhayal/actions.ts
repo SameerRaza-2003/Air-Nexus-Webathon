@@ -233,5 +233,5 @@ export async function connectTo(_: ActionResult, form: FormData): Promise<Action
 export async function addDemoClassmates(): Promise<ActionResult> {
   const user = await requireUser();
   const n = await seedDemo(user.email);
-  return done(n ? `Added ${n} sample classmates.` : "Sample classmates are already here.");
+  return done(n ? `Added ${n} sample classmates.` : "Sample classmates are up to date.");
 }

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { Music2, Clapperboard, BookOpen, Bike, Sparkles, ExternalLink } from "lucide-react";
 import { db, profiles } from "@/db";
 import { requireUser } from "@/lib/session";
-import { CATEGORIES, findMatches, type Category } from "@/agents/hamkhayal";
+import { CATEGORIES, findMatches, needsDemo, seedDemo, type Category } from "@/agents/hamkhayal";
 import { ActionForm } from "@/components/action-form";
 import { ActionButton } from "@/components/action-button";
 import { Badge, Card, CardHeader, Empty, Field, PageHeader, cx, inputClass, textareaClass } from "@/components/ui";
@@ -33,6 +33,8 @@ function sourceData(me: { taste: Record<Category, string[]>; links: SourceData["
 
 export default async function HamkhayalPage() {
   const user = await requireUser();
+  // First visit: bring in the sample classmates so there is someone to match with.
+  if (await needsDemo(user.email, user.domain)) await seedDemo(user.email);
   const [me, matches] = await Promise.all([
     db.query.profiles.findFirst({ where: eq(profiles.userEmail, user.email) }),
     findMatches(user.email),
@@ -50,8 +52,8 @@ export default async function HamkhayalPage() {
         }
         lede="People at your university who share your music, films, books and weekend habits. Build your profile from the apps you already use; nobody sees your links until you both connect."
         action={
-          <ActionButton action={addDemoClassmates} pending="Adding…" variant="ghost">
-            Add sample classmates
+          <ActionButton action={addDemoClassmates} pending="Refreshing…" variant="ghost">
+            Refresh sample classmates
           </ActionButton>
         }
       />
