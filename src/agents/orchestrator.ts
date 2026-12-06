@@ -5,6 +5,7 @@ import { runDeadlineAgent } from "./deadlines";
 import { computeAlerts } from "./alerts";
 import { buildPlan } from "./planner";
 import { runInternshipAgent } from "./internships";
+import { syncAttendanceReminders } from "./attendance-reminders";
 import { errorMessage, logRun, type AgentName } from "./log";
 
 export type WorkflowAgent = "Deadlines" | "Planner" | "Internships" | "Alerts";
@@ -14,7 +15,7 @@ export const WORKFLOW: { agent: WorkflowAgent; reads: string; does: string }[] =
   { agent: "Deadlines", reads: "Google Classroom coursework, submissions and announcements", does: "Adds pending work and announced quizzes to your calendar" },
   { agent: "Planner", reads: "Portal marks, credit hours, upcoming deadlines and your calendar", does: "Ranks subjects by need and plans study blocks" },
   { agent: "Internships", reads: "Internship mail in Gmail and your CV", does: "Scores each listing and drafts or sends applications" },
-  { agent: "Alerts", reads: "Everything above plus attendance", does: "Raises overdue, due-in-24h and this-week alerts" },
+  { agent: "Alerts", reads: "Everything above plus attendance", does: "Raises overdue, due-in-24h and this-week alerts; puts attendance risks on your calendar" },
 ];
 
 const steps: Record<WorkflowAgent, (email: string) => Promise<unknown>> = {
@@ -36,6 +37,11 @@ const steps: Record<WorkflowAgent, (email: string) => Promise<unknown>> = {
         : "Checked every deadline and attendance figure. Nothing needs you right now.",
       urgent ? "urgent" : alerts.length ? "watch" : "safe",
     );
+    try {
+      await syncAttendanceReminders(email);
+    } catch (err) {
+      await logRun(email, "Alerts", `Could not update attendance reminders on your calendar: ${errorMessage(err)}`, "watch");
+    }
   },
 };
 

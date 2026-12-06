@@ -1,0 +1,1 @@
+ALTER TABLE `courses` ADD `attendance_event_id` text;

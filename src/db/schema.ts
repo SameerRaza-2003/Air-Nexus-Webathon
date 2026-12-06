@@ -53,6 +53,8 @@ export const courses = sqliteTable(
     /** Classes attended and classes held so far, from the Attendance Report. */
     attended: integer("attended"),
     held: integer("held"),
+    /** Google Calendar event reminding the student while attendance is short or at risk. */
+    attendanceEventId: text("attendance_event_id"),
     updatedAt: integer("updated_at").notNull().$defaultFn(now),
   },
   (t) => [primaryKey({ columns: [t.userEmail, t.code] })],

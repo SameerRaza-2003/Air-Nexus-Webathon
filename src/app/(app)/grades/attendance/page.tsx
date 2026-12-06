@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { AlertTriangle, CheckCircle2, CircleHelp, XCircle } from "lucide-react";
+import { AlertTriangle, BellRing, CalendarCheck, CheckCircle2, CircleHelp, XCircle } from "lucide-react";
 import { db, courses } from "@/db";
 import { requireUser } from "@/lib/session";
 import { attendanceAdvice, attendanceRisk, MIN_ATTENDANCE, type AttendanceStatus } from "@/lib/attendance";
 import { ImportForm } from "@/components/import-form";
 import { Badge, Card, CardHeader, PageHeader, Stat, cx } from "@/components/ui";
 import { fmt } from "@/lib/time";
-import { importMarks } from "../../actions";
+import { ActionButton } from "@/components/action-button";
+import { importMarks, remindAttendance } from "../../actions";
 import { GradesTabs } from "../tabs";
 
 const ORDER: Record<AttendanceStatus, number> = { short: 0, risk: 1, safe: 2, unknown: 3 };
@@ -49,6 +50,13 @@ export default async function AttendancePage() {
               : risk.length
                 ? `Nothing is short yet, but ${risk.length} ${risk.length === 1 ? "subject is" : "subjects are"} close to the ${MIN_ATTENDANCE}% line.`
                 : `Every subject is safely above ${MIN_ATTENDANCE}%.`
+        }
+        action={
+          short.length + risk.length > 0 ? (
+            <ActionButton action={remindAttendance} pending="Adding…">
+              <BellRing size={15} aria-hidden /> Remind me on my calendar
+            </ActionButton>
+          ) : undefined
         }
       />
       <GradesTabs />
@@ -109,6 +117,11 @@ export default async function AttendancePage() {
                       <p className={cx("mt-1 text-[13px]", r.risk.status === "short" ? "text-urgent" : r.risk.status === "risk" ? "text-watch" : "text-ink-2")}>
                         {attendanceAdvice(r.risk)}
                       </p>
+                      {r.attendanceEventId && (
+                        <p className="mt-1 inline-flex items-center gap-1.5 text-[12px] text-ink-3">
+                          <CalendarCheck size={12} aria-hidden /> Reminder on your calendar every weekday morning until this is safe
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex flex-col gap-1.5">

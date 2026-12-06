@@ -8,6 +8,8 @@ import { sendDigest } from "@/agents/alerts";
 import { ingestPortal } from "@/agents/portal";
 import { buildPlan } from "@/agents/planner";
 import { errorMessage, logRun } from "@/agents/log";
+import { syncAttendanceReminders } from "@/agents/attendance-reminders";
+import { fmt } from "@/lib/time";
 import type { ActionResult } from "@/components/action-button";
 
 export async function syncClassroom(): Promise<ActionResult> {
@@ -73,6 +75,25 @@ export async function makePlan(_: ActionResult, form: FormData): Promise<ActionR
     revalidatePath("/grades");
     revalidatePath("/today");
     return { ok: true, message: `${r.blocks} study blocks planned. ${r.top} first.` };
+  } catch (err) {
+    return { ok: false, message: errorMessage(err) };
+  }
+}
+
+export async function remindAttendance(): Promise<ActionResult> {
+  const user = await requireUser();
+  try {
+    const r = await syncAttendanceReminders(user.email);
+    revalidatePath("/grades/attendance");
+    const n = r.added.length + r.kept.length;
+    return {
+      ok: true,
+      message: n
+        ? `${n} reminder${n === 1 ? "" : "s"} on your calendar for ${fmt(r.at, "EEE d MMM, h:mm a")}${r.removed.length ? `, ${r.removed.length} removed` : ""}.`
+        : r.removed.length
+          ? `Removed ${r.removed.length} reminder${r.removed.length === 1 ? "" : "s"}: all subjects are safe.`
+          : "Nothing at risk, so no reminders needed.",
+    };
   } catch (err) {
     return { ok: false, message: errorMessage(err) };
   }

@@ -5,7 +5,8 @@ import type { ModelMessage } from "ai";
 import { db, courses, transcripts, type Assessment } from "@/db";
 import { normaliseSemesters } from "@/lib/grades";
 import { extract } from "@/lib/llm";
-import { logRun } from "./log";
+import { errorMessage, logRun } from "./log";
+import { syncAttendanceReminders } from "./attendance-reminders";
 
 const schema = z.object({
   pageKind: z.enum(["marks", "grades", "attendance", "timetable", "other"]),
@@ -144,7 +145,7 @@ export async function ingestPortal(email: string, input: PortalInput) {
     if (existing) await db.update(courses).set(row).where(and(eq(courses.userEmail, email), eq(courses.code, code)));
     else {
       await db.insert(courses).values({ userEmail: email, code, ...row });
-      const added = { userEmail: email, code, ...row };
+      const added = { userEmail: email, code, attendanceEventId: null, ...row };
       known.push(added);
       byKey.set(courseKey(code), added);
       byKey.set(courseKey(row.title), added);
@@ -160,5 +161,10 @@ export async function ingestPortal(email: string, input: PortalInput) {
       (lowAtt.length ? `. Attendance is short (under 75%) in ${lowAtt.map((c) => c.title).join(", ")}.` : "."),
     lowAtt.length ? "urgent" : "note",
   );
+  if (out.courses.some((c) => c.attendancePercent != null || c.classesHeld != null)) {
+    await syncAttendanceReminders(email).catch((err) =>
+      logRun(email, "Alerts", `Could not update attendance reminders on your calendar: ${errorMessage(err)}`, "watch"),
+    );
+  }
   return { kind: out.pageKind, updated };
 }
