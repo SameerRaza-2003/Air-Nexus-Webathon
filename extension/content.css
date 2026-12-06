@@ -1,0 +1,20 @@
+#janus-sync {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #17140f;
+  color: #f5f2ec;
+  font: 500 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+#janus-sync:hover { background: #4a443b; }
+#janus-sync:focus-visible { outline: 2px solid #b93d0c; outline-offset: 2px; }
+#janus-sync[data-state="busy"] { opacity: 0.8; cursor: progress; }
+#janus-sync[data-state="ok"] { background: #2f5d3a; }
+#janus-sync[data-state="error"] { background: #b93d0c; }

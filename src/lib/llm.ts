@@ -8,7 +8,7 @@ const openrouter = createOpenRouter({
   headers: { "X-Title": "Janus" },
 });
 
-export const model = () => openrouter.chat(process.env.OPENROUTER_MODEL || "qwen/qwen3.8-flash");
+export const model = () => openrouter.chat(process.env.OPENROUTER_MODEL || "qwen/qwen4-35b-a3b");
 
 /**
  * Structured extraction. Every LLM call in Janus goes through here and returns

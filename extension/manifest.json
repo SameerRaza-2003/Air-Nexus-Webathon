@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Janus Sync",
+  "version": "0.1.0",
+  "description": "Send the marks, grades and attendance pages you are viewing on the AU student portal to Janus.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://portals.au.edu.pk/*", "http://localhost:3000/*", "https://*.vercel.app/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://portals.au.edu.pk/*"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "Janus Sync" }
+}

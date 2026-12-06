@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@libsql/client"],
+  experimental: { serverActions: { bodySizeLimit: "8mb" } },
   turbopack: {
     rules: {
       "*.css": {

@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/session";
 import { runDeadlineAgent } from "@/agents/deadlines";
 import { runAll } from "@/agents/orchestrator";
 import { sendDigest } from "@/agents/alerts";
+import { ingestPortal } from "@/agents/portal";
+import { buildPlan } from "@/agents/planner";
 import { errorMessage, logRun } from "@/agents/log";
 import type { ActionResult } from "@/components/action-button";
 
@@ -38,6 +40,36 @@ export async function emailDigest(): Promise<ActionResult> {
     const r = await sendDigest(user.email);
     revalidatePath("/today");
     return { ok: true, message: `Sent to ${user.email} (${r.urgent} urgent).` };
+  } catch (err) {
+    return { ok: false, message: errorMessage(err) };
+  }
+}
+
+export async function importMarks(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireUser();
+  const text = String(form.get("text") ?? "").trim();
+  const file = form.get("image");
+  const image =
+    file instanceof File && file.size > 0
+      ? { base64: Buffer.from(await file.arrayBuffer()).toString("base64"), mediaType: file.type || "image/png" }
+      : undefined;
+  if (!text && !image) return { ok: false, message: "Paste the page text or attach a screenshot." };
+  try {
+    const r = await ingestPortal(user.email, { text, image, title: "Manual import" });
+    revalidatePath("/grades");
+    return { ok: true, message: `Updated ${r.updated} courses from your ${r.kind} page.` };
+  } catch (err) {
+    return { ok: false, message: errorMessage(err) };
+  }
+}
+
+export async function makePlan(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireUser();
+  try {
+    const r = await buildPlan(user.email, form.get("calendar") === "1");
+    revalidatePath("/grades");
+    revalidatePath("/today");
+    return { ok: true, message: `${r.blocks} study blocks planned. ${r.top} first.` };
   } catch (err) {
     return { ok: false, message: errorMessage(err) };
   }
