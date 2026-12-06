@@ -11,14 +11,17 @@ const QUERY =
   'newer_than:45d (internship OR internships OR intern OR "summer program" OR trainee OR "graduate program") -category:promotions -from:me';
 
 export async function saveCv(email: string, file: File) {
-  const buf = new Uint8Array(await file.arrayBuffer());
-  const pdf = await getDocumentProxy(buf);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const cvPdf = bytes.toString("base64");
+  // pdf.js takes ownership of (detaches) the buffer it is given, so hand it a copy.
+  const pdf = await getDocumentProxy(new Uint8Array(bytes));
   const { text } = await extractText(pdf, { mergePages: true });
   const clean = text.replace(/\s+\n/g, "\n").replace(/[ \t]+/g, " ").trim();
   if (clean.length < 200) throw new Error("Could not read text from that PDF. Export your CV as a text-based PDF.");
+  if (!cvPdf) throw new Error("The PDF came through empty. Try uploading it again.");
   await db
     .update(users)
-    .set({ cvName: file.name, cvText: clean.slice(0, 20_000), cvPdf: Buffer.from(buf).toString("base64") })
+    .set({ cvName: file.name, cvText: clean.slice(0, 20_000), cvPdf })
     .where(eq(users.email, email));
   await logRun(email, "Internships", `Read your CV (${file.name}, ${clean.split(/\s+/).length} words). New listings will be matched against it.`, "note");
 }
@@ -137,7 +140,9 @@ export async function sendApplication(email: string, id: string) {
   if (!user || !row) throw new Error("Listing not found");
   if (row.status === "applied") return;
   if (!row.applyTo || !row.draftSubject || !row.draftBody) throw new Error("This listing has no email address to apply to.");
-  if (!user.cvPdf) throw new Error("Upload your CV first.");
+  if (!user.cvPdf) {
+    throw new Error(user.cvText ? "Your CV file was not stored. Press \"Replace CV\" and upload it again." : "Upload your CV first.");
+  }
 
   try {
     await sendMail(email, {
