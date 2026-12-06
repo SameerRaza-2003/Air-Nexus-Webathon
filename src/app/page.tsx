@@ -1,5 +1,7 @@
 import { ArrowRight } from "lucide-react";
+import { redirect } from "next/navigation";
 import { Badge } from "@/components/ui";
+import { getSessionEmail } from "@/lib/session";
 
 const log = [
   { agent: "Deadlines", text: "Pulled 14 items from Classroom. Added “DB Project Phase 2” to your calendar, due Fri 11:59 pm.", tone: "note" as const },
@@ -32,7 +34,8 @@ const pillars = [
   },
 ];
 
-export default function Landing() {
+export default async function Landing() {
+  if (await getSessionEmail()) redirect("/today");
   return (
     <main className="mx-auto max-w-6xl px-5 md:px-10">
       <header className="flex items-center justify-between py-6">
