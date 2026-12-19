@@ -158,8 +158,11 @@ export async function runDeadlineAgent(email: string) {
         calendarEventId,
         updatedAt: Date.now(),
       };
-      if (existing) await db.update(deadlines).set(row).where(eq(deadlines.id, it.id));
-      else await db.insert(deadlines).values({ id: it.id, ...row });
+      // Upsert on (user, id): classmates share Classroom ids, and two runs can overlap.
+      await db
+        .insert(deadlines)
+        .values({ id: it.id, ...row })
+        .onConflictDoUpdate({ target: [deadlines.userEmail, deadlines.id], set: row });
       if (it.source === "classroom") fromWork++;
       else fromAnnouncements++;
     }

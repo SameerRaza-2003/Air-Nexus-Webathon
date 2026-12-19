@@ -23,19 +23,27 @@ export const users = sqliteTable("users", {
 
 export type Kind = "assignment" | "quiz" | "project" | "exam" | "lab";
 
-export const deadlines = sqliteTable("deadlines", {
-  id: text("id").primaryKey(),
-  userEmail: text("user_email").notNull(),
-  source: text("source").$type<"classroom" | "announcement" | "portal" | "manual">().notNull(),
-  courseName: text("course_name").notNull(),
-  title: text("title").notNull(),
-  kind: text("kind").$type<Kind>().notNull(),
-  dueAt: integer("due_at").notNull(),
-  link: text("link"),
-  state: text("state").$type<"pending" | "submitted" | "late">().notNull().default("pending"),
-  calendarEventId: text("calendar_event_id"),
-  updatedAt: integer("updated_at").notNull().$defaultFn(now),
-});
+/**
+ * Ids come from Classroom (`cw_<courseWorkId>`, `an_<courseId>_…`) and are the same for every
+ * student in a class, so a deadline is only unique per user.
+ */
+export const deadlines = sqliteTable(
+  "deadlines",
+  {
+    id: text("id").notNull(),
+    userEmail: text("user_email").notNull(),
+    source: text("source").$type<"classroom" | "announcement" | "portal" | "manual">().notNull(),
+    courseName: text("course_name").notNull(),
+    title: text("title").notNull(),
+    kind: text("kind").$type<Kind>().notNull(),
+    dueAt: integer("due_at").notNull(),
+    link: text("link"),
+    state: text("state").$type<"pending" | "submitted" | "late">().notNull().default("pending"),
+    calendarEventId: text("calendar_event_id"),
+    updatedAt: integer("updated_at").notNull().$defaultFn(now),
+  },
+  (t) => [primaryKey({ columns: [t.userEmail, t.id] })],
+);
 
 export type Assessment = { name: string; obtained: number | null; total: number; weight: number | null };
 
